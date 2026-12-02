@@ -1,4 +1,10 @@
 import { filterActiveResolutions, isPricedModelActive, isProductPricingActive, isResolutionEnabled } from './pricingStatus';
+import {
+  schemeMaxImages,
+  schemeQualityOptions,
+  schemeRatioOptions,
+  schemeResolutionOptions,
+} from './image-model-schemes';
 
 /** 画布有改动后，延迟多久再上传到云端（防抖，减少频繁保存） */
 export const CLOUD_SYNC_DEBOUNCE_MS = 3000;
@@ -162,6 +168,8 @@ export const IMAGE_REFERENCE_LIMITS = {
 };
 
 export function getImageReferenceMax(model) {
+  const fromScheme = schemeMaxImages(model);
+  if (fromScheme != null) return fromScheme;
   return IMAGE_REFERENCE_LIMITS[model] || IMAGE_REFERENCE_LIMITS[DEFAULT_IMAGE_MODEL] || 5;
 }
 
@@ -1511,8 +1519,15 @@ export function getImageModelLimits(model) {
 }
 
 export function getImageResolutionOptions(model) {
-  const allowed = new Set(getImageModelLimits(model).resolutions || []);
-  const options = IMAGE_RESOLUTION_OPTIONS.filter((option) => allowed.has(option.value));
+  if (model === 'gpt-image-1.5') return [];
+  const fromScheme = schemeResolutionOptions(model);
+  let options;
+  if (fromScheme?.length) {
+    options = fromScheme;
+  } else {
+    const allowed = new Set(getImageModelLimits(model).resolutions || []);
+    options = IMAGE_RESOLUTION_OPTIONS.filter((option) => allowed.has(option.value));
+  }
   const active = filterActiveResolutions(model, options, false);
   if (model !== 'seedream-5.5') return active;
   return active.filter((option) => option.value !== '1.5k' || isResolutionEnabled(model, '1k'));
@@ -1554,6 +1569,8 @@ export function getGroupedImageModelOptions(currentModel = '') {
 }
 
 export function getImageRatioOptions(model) {
+  const fromScheme = schemeRatioOptions(model);
+  if (fromScheme?.length) return fromScheme;
   const allowed = new Set(getImageModelLimits(model).ratios);
   const source =
     model === 'gpt-image-2'
@@ -1580,6 +1597,26 @@ export function getImageCountOptions(model) {
 }
 
 export function getImageQualityOptions(model) {
+  const fromScheme = schemeQualityOptions(model);
+  if (fromScheme?.length) {
+    const isGpt26 =
+      String(model || '').startsWith('gpt-image-2.6') || String(model || '').startsWith('gpt-image-2-6');
+    if (isGpt26) {
+      const values = new Set(fromScheme.map((option) => option.value));
+      const extras = [
+        { value: 'xhigh', label: '超高' },
+        { value: 'max', label: '最高' },
+      ].filter((option) => !values.has(option.value));
+      return [...fromScheme, ...extras];
+    }
+    if (model === 'gpt-image-1.5') {
+      return fromScheme.filter((option) => {
+        if (option.value === 'auto') return isPricedModelActive('gpt-image-1.5');
+        return isPricedModelActive(`gpt-image-1.5-${option.value}`);
+      });
+    }
+    return fromScheme;
+  }
   const allowed = getImageModelLimits(model).qualities;
   if (!allowed) return [];
   const allowedSet = new Set(allowed);

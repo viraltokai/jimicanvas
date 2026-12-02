@@ -124,7 +124,8 @@ import { normalizeTextModel } from './lib/textModel';
 import { getInboxUnreadCount } from './lib/inboxApi';
 import { sseManager } from './lib/sseManager';
 import { isBackendInCooldown } from './lib/jimiaigoApi';
-import { clearAuthToken, fetchUserInfo, fetchPricingList, fetchPricingStatus } from './lib/userApi';
+import { clearAuthToken, fetchUserInfo, fetchPricingList, fetchPricingStatus, fetchImageModelSchemes } from './lib/userApi';
+import { applyImageModelSchemesPayload } from './lib/image-model-schemes';
 import { updateModelActiveMap } from './lib/pricingStatus';
 import { calculateCost, calculateEstimatedCost } from './lib/pricing';
 import { fetchSiteConfig, getDefaultSiteSettings } from './lib/siteApi';
@@ -522,14 +523,19 @@ function App() {
         profile: info,
       });
       try {
-        const [pricing, status] = await Promise.all([
+        const [pricing, status, schemes] = await Promise.all([
           fetchPricingList(token),
           fetchPricingStatus(token).catch((err) => {
             console.warn('Failed to fetch pricing status:', err);
             return null;
           }),
+          fetchImageModelSchemes(token).catch((err) => {
+            console.warn('Failed to fetch image model schemes:', err);
+            return null;
+          }),
         ]);
         if (Array.isArray(status)) updateModelActiveMap(status);
+        if (schemes) applyImageModelSchemesPayload(schemes);
         setPricingList(pricing);
       } catch (err) {
         console.warn('Failed to fetch pricing list:', err);

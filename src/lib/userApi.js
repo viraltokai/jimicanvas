@@ -221,3 +221,13 @@ export async function fetchPricingStatus(token) {
   return Array.isArray(data) ? data : [];
 }
 
+/** OpenGo 图片 ModelScheme（比例/分辨率/画质/参考图上限） */
+export async function fetchImageModelSchemes(token, refresh = false) {
+  return requestJimiaigo('/api/image/model-schemes', {
+    token,
+    method: 'GET',
+    query: refresh ? { refresh: 1 } : undefined,
+    fallback: '获取图片模型 scheme 失败',
+  });
+}
+
