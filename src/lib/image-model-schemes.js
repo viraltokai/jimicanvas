@@ -29,6 +29,14 @@ export function hasImageModelSchemes() {
   return loaded;
 }
 
+/** OpenGo catalog 未加载时不过滤；已加载则仅展示 catalog 命中的产品。 */
+export function isOpenGoImageProductAvailable(productId) {
+  if (!hasImageModelSchemes()) return true;
+  const id = String(productId || '').trim();
+  if (!id) return true;
+  return Boolean(schemeMap[id]);
+}
+
 export function applyImageModelSchemesPayload(data) {
   if (!data) return;
   if (data.map && typeof data.map === 'object') {

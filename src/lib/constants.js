@@ -1,5 +1,6 @@
 import { filterActiveResolutions, isPricedModelActive, isProductPricingActive, isResolutionEnabled } from './pricingStatus';
 import {
+  isOpenGoImageProductAvailable,
   schemeMaxImages,
   schemeQualityOptions,
   schemeRatioOptions,
@@ -1534,7 +1535,9 @@ export function getImageResolutionOptions(model) {
 }
 
 export function getVisibleImageModelOptions(currentModel = '') {
-  const visible = IMAGE_MODEL_OPTIONS.filter((option) => isProductPricingActive(option.value));
+  const visible = IMAGE_MODEL_OPTIONS.filter(
+    (option) => isProductPricingActive(option.value) && isOpenGoImageProductAvailable(option.value),
+  );
   const current = String(currentModel || '').trim();
   if (current && !visible.some((option) => option.value === current)) {
     const selected = IMAGE_MODEL_OPTIONS.find((option) => option.value === current);
