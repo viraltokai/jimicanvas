@@ -327,17 +327,27 @@ export function calculateEstimatedCost(pricingList, node, profile, options = {})
     return Math.round(unitPrice * 10 * 10000) / 10000;
   }
 
-  // Seedance 2.5 / Grok / Flux 3 / Wan 3.0 / HappyWan 等按秒模型：强制单价 × 时长（不依赖 pricing_type 配置）
+  // Seedance 2.5 / Grok / Flux 3 / Wan 3.0 / HappyWan / Veo 等按秒模型：强制单价 × 时长（不依赖 pricing_type 配置）
+  // Veo 固定 8s；若节点未带 duration 也按 8 计。
   if (
     family === 'seedance25' ||
     family === 'seedance25gz' ||
     family === 'grok' ||
     family === 'flux3' ||
     family === 'wan30' ||
-    family === 'happywan'
+    family === 'happywan' ||
+    family === 'veo'
   ) {
-    if (duration > 0) {
-      return Math.round(unitPrice * duration * 10000) / 10000;
+    const billDuration = family === 'veo' ? (duration > 0 ? duration : 8) : duration;
+    if (family === 'veo') {
+      // 按秒 × 时长；按次（Lite/Quality）取单价
+      if (pricingType === 'seconds' || String(p.unit || '').includes('秒')) {
+        return Math.round(unitPrice * billDuration * 10000) / 10000;
+      }
+      return unitPrice;
+    }
+    if (billDuration > 0) {
+      return Math.round(unitPrice * billDuration * 10000) / 10000;
     }
     return 0;
   }
