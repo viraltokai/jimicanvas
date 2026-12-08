@@ -71,6 +71,8 @@ import {
   SEEDANCE25_GZ_REF_VIDEO_MAX,
   WAN30_REF_VIDEO_MAX,
   WAN30_REF_AUDIO_MAX,
+  HAPPYWAN_REF_VIDEO_MAX,
+  HAPPYWAN_REF_AUDIO_MAX,
   FLUX3_MODE_OPTIONS,
   FLUX3_REF_KEYFRAME_MAX,
   getImageReferenceMax,
@@ -1957,9 +1959,10 @@ export function VideoToolbar({
   const isOmni = family === 'omni';
   const isMinimax = family === 'minimax';
   const isWan30 = family === 'wan30';
-  // Wan 3.0 GZ 复用 Seedance 2.5 官方的「全能参考 / 首尾帧」交互
+  const isHappyWan = family === 'happywan';
+  // Wan 3.0 GZ / HappyWan 复用 Seedance 2.5 官方的「全能参考 / 首尾帧」交互
   const isWan30Gz = isWan30 && isWan30GzModel(node.videoModel);
-  const hasGzStyleInputMode = isSeedance25Gz || isWan30Gz;
+  const hasGzStyleInputMode = isSeedance25Gz || isWan30Gz || isHappyWan;
   const veoGenerationType =
     isVeo || isMinimax ? normalizeVeoGenerationType(node.videoGenerationType) : 'frame';
   const seedanceInputMode = isSeedance
@@ -1990,11 +1993,13 @@ export function VideoToolbar({
     !hasGzStyleInputMode &&
     !isMinimax &&
     !showSeedance25Media;
-  const seedance25VideoMax = isWan30
-    ? WAN30_REF_VIDEO_MAX
-    : isSeedance25Gz
-      ? SEEDANCE25_GZ_REF_VIDEO_MAX
-      : SEEDANCE25_REF_VIDEO_MAX;
+  const seedance25VideoMax = isHappyWan
+    ? HAPPYWAN_REF_VIDEO_MAX
+    : isWan30
+      ? WAN30_REF_VIDEO_MAX
+      : isSeedance25Gz
+        ? SEEDANCE25_GZ_REF_VIDEO_MAX
+        : SEEDANCE25_REF_VIDEO_MAX;
   const referenceVideoAssetMax = seedanceReferenceMode
     ? SEEDANCE_REF_VIDEO_MAX
     : showSeedance25Media
@@ -2016,7 +2021,11 @@ export function VideoToolbar({
   const showSeedanceStyleModeSwitch = isSeedance || hasGzStyleInputMode;
   const seedanceStyleInputMode = hasGzStyleInputMode ? seedance25GzInputMode : seedanceInputMode;
   const showFrameReferenceModeSwitch = isVeo || isMinimax;
-  const seedance25AudioMax = isWan30 ? WAN30_REF_AUDIO_MAX : SEEDANCE25_REF_AUDIO_MAX;
+  const seedance25AudioMax = isHappyWan
+    ? HAPPYWAN_REF_AUDIO_MAX
+    : isWan30
+      ? WAN30_REF_AUDIO_MAX
+      : SEEDANCE25_REF_AUDIO_MAX;
   const familyOptions = getVisibleVideoFamilyOptions(soraVisibility);
   const familyGroups = getGroupedVideoFamilyOptions(soraVisibility);
   const modelOptions = getVideoModelOptionsForVisibility(family, soraVisibility);
@@ -2169,7 +2178,7 @@ export function VideoToolbar({
         patch.videoFirstFrame = null;
         patch.videoLastFrame = null;
       }
-    } else if (nextFamily === 'seedance' || nextFamily === 'seedance25gz') {
+    } else if (nextFamily === 'seedance' || nextFamily === 'seedance25gz' || nextFamily === 'happywan') {
       patch.videoGenerationType =
         nextSettings.generationType || normalizeSeedanceInputMode(node.videoGenerationType, node);
     } else {
@@ -2182,12 +2191,12 @@ export function VideoToolbar({
       patch.flux3DraftCacheUrl = node.flux3DraftCacheUrl || '';
     }
 
-    if (nextFamily !== 'veo' && nextFamily !== 'seedance' && nextFamily !== 'minimax' && nextFamily !== 'flux3' && nextFamily !== 'seedance25gz') {
+    if (nextFamily !== 'veo' && nextFamily !== 'seedance' && nextFamily !== 'minimax' && nextFamily !== 'flux3' && nextFamily !== 'seedance25gz' && nextFamily !== 'happywan') {
       patch.videoFirstFrame = null;
       patch.videoLastFrame = null;
     }
 
-    if (nextFamily !== 'seedance' && nextFamily !== 'seedance25' && nextFamily !== 'seedance25gz' && nextFamily !== 'wan30') {
+    if (nextFamily !== 'seedance' && nextFamily !== 'seedance25' && nextFamily !== 'seedance25gz' && nextFamily !== 'wan30' && nextFamily !== 'happywan') {
       patch.videoReferenceVideos = [];
       patch.videoReferenceAudios = [];
     }

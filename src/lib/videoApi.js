@@ -1,6 +1,10 @@
 import {
   DEFAULT_VIDEO_FAMILY,
   DEFAULT_VIDEO_ROUTE,
+  HAPPYWAN_MODEL,
+  HAPPYWAN_REF_AUDIO_MAX,
+  HAPPYWAN_REF_IMAGE_MAX,
+  HAPPYWAN_REF_VIDEO_MAX,
   OMNI_REFERENCE_IMAGE_MAX,
   UPLOAD_SCENE,
   OMNI_REFERENCE_VIDEO_MAX,
@@ -867,6 +871,74 @@ async function createMuseTask({ token, prompt, settings, referenceImages }) {
   return { taskId: String(taskId), provider: 'muse' };
 }
 
+async function createHappyWanTask({
+  token,
+  prompt,
+  settings,
+  referenceImages,
+  seedanceInputs = {},
+}) {
+  const firstImage =
+    pickPublicMediaUrl(seedanceInputs.firstFrame) || String(seedanceInputs.firstFrame || '').trim();
+  const lastImage =
+    pickPublicMediaUrl(seedanceInputs.lastFrame) || String(seedanceInputs.lastFrame || '').trim();
+  // 首尾帧不能与参考素材同时提交
+  const hasFrames = Boolean(firstImage || lastImage);
+  const images = hasFrames
+    ? []
+    : buildReferenceImageUrls(referenceImages).slice(0, HAPPYWAN_REF_IMAGE_MAX);
+  const videos = hasFrames
+    ? []
+    : (seedanceInputs.referenceVideos || [])
+        .map(pickPublicMediaUrl)
+        .filter(Boolean)
+        .slice(0, HAPPYWAN_REF_VIDEO_MAX);
+  const audios = hasFrames
+    ? []
+    : (seedanceInputs.referenceAudios || [])
+        .map(pickPublicMediaUrl)
+        .filter(Boolean)
+        .slice(0, HAPPYWAN_REF_AUDIO_MAX);
+  const resolutionRaw = String(settings.resolution || '720p').toLowerCase();
+  const resolution = resolutionRaw.includes('1080')
+    ? '1080p'
+    : resolutionRaw.includes('480')
+      ? '480p'
+      : '720p';
+  const allowedRatios = ['16:9', '9:16', '1:1', '4:3', '3:4'];
+  const ratio = allowedRatios.includes(settings.ratio) ? settings.ratio : '16:9';
+  const duration = Math.min(45, Math.max(4, Number(settings.duration) || 5));
+  const hasRefs = images.length > 0 || videos.length > 0 || audios.length > 0;
+  const taskType = hasFrames ? 'edit' : hasRefs ? 'reference' : 'auto';
+
+  const data = await requestJson('/api/video/happywan/videos', {
+    token,
+    method: 'POST',
+    body: {
+      model: HAPPYWAN_MODEL,
+      prompt,
+      duration,
+      aspect_ratio: ratio,
+      resolution,
+      reference_images: images,
+      reference_videos: videos,
+      reference_audios: audios,
+      first_image: firstImage || undefined,
+      last_image: lastImage || undefined,
+      task_type: taskType,
+      generate_audio: settings.generateAudio !== false,
+      watermark: Boolean(settings.watermark),
+    },
+  });
+
+  const taskId = extractTaskId(data) || data?.task_id;
+  if (!taskId) {
+    throw new Error('HappyWan 任务创建成功，但未返回任务 ID');
+  }
+
+  return { taskId: String(taskId), provider: 'happywan' };
+}
+
 export async function createVideoGenerationTask({
   token,
   prompt,
@@ -912,6 +984,8 @@ export async function createVideoGenerationTask({
       return createWan30Task({ token, prompt, settings, referenceImages, seedanceInputs });
     case 'muse':
       return createMuseTask({ token, prompt, settings, referenceImages });
+    case 'happywan':
+      return createHappyWanTask({ token, prompt, settings, referenceImages, seedanceInputs });
     case 'sora':
     default:
       return createSoraTask({ token, prompt, settings, referenceImages });

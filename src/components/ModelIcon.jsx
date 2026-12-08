@@ -71,7 +71,7 @@ export function getVideoFamilyIconName(family = '') {
   if (value === 'grok') return 'grok';
   if (value === 'flux3') return 'blackforestlabs';
   if (value === 'minimax') return 'minimax';
-  if (value === 'wan30') return 'qwen';
+  if (value === 'wan30' || value === 'happywan') return 'qwen';
   if (value === 'muse') return 'muse';
   return 'doubao';
 }

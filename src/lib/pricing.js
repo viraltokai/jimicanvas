@@ -3,6 +3,7 @@ import {
   GROK_15_MODEL,
   GROK_MAX_MODEL,
   GROK_VIDEO3_MODEL,
+  buildHappyWanBillingModel,
   buildWan30BillingModel,
   isGrok10sModel,
   isGrok15Model,
@@ -191,6 +192,9 @@ export function resolveBillingModelName(node, options = {}) {
         node.videoModel || options.model || ''
       );
     }
+    if (family === 'happywan') {
+      return buildHappyWanBillingModel(resolution || node.videoResolution || '720p');
+    }
   }
 
   if (node.type === 'audio') {
@@ -334,13 +338,14 @@ export function calculateEstimatedCost(pricingList, node, profile, options = {})
     return Math.round(unitPrice * 10 * 10000) / 10000;
   }
 
-  // Seedance 2.5 / Grok / Flux 3 / Wan 3.0 等按秒模型：强制单价 × 时长（不依赖 pricing_type 配置）
+  // Seedance 2.5 / Grok / Flux 3 / Wan 3.0 / HappyWan 等按秒模型：强制单价 × 时长（不依赖 pricing_type 配置）
   if (
     family === 'seedance25' ||
     family === 'seedance25gz' ||
     family === 'grok' ||
     family === 'flux3' ||
-    family === 'wan30'
+    family === 'wan30' ||
+    family === 'happywan'
   ) {
     if (duration > 0) {
       return Math.round(unitPrice * duration * 10000) / 10000;

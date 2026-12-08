@@ -262,7 +262,7 @@ export function isVideoReferenceImageMode(node) {
 
 export function getVideoImageConnectionMax(node) {
   const family = inferVideoFamily(node);
-  if (family === 'seedance' || family === 'seedance25gz') {
+  if (family === 'seedance' || family === 'seedance25gz' || family === 'happywan') {
     const mode = normalizeSeedanceInputMode(node?.videoGenerationType, node);
     if (mode === 't2v') return 0;
     if (mode === 'frame') return VIDEO_FRAME_IMAGE_CONNECTION_MAX;
@@ -451,7 +451,7 @@ export function validateVideoVideoConnection(videoNode, videoInputLinks = []) {
     if (family === 'grok') return 'Grok 暂不支持参考视频，连线不会传入生成参数';
     return '当前模型暂不支持参考视频';
   }
-  if (family === 'seedance' && isVideoFrameImageMode(videoNode)) {
+  if (isVideoFrameImageMode(videoNode)) {
     return '首尾帧模式不可添加参考视频';
   }
   if (videoInputLinks.length >= max) {

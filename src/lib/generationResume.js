@@ -431,7 +431,11 @@ export async function executeVideoGeneration(
               : {}
             : {},
         seedanceInputs:
-          family === 'seedance' || family === 'seedance25' || family === 'seedance25gz' || family === 'wan30'
+          family === 'seedance' ||
+          family === 'seedance25' ||
+          family === 'seedance25gz' ||
+          family === 'wan30' ||
+          family === 'happywan'
             ? {
                 firstFrame:
                   hasInputModeSwitch && isVideoFrameImageMode(node)
