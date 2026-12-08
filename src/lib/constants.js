@@ -204,11 +204,49 @@ export const AUDIO_SPEED_OPTIONS = [
   { value: 2, label: '2x' },
 ];
 
+export const VEO_LITE_MODEL = 'veo_3_1_lite';
+export const VEO_QUALITY_MODEL = 'veo_3_1_quality';
+
+export function isVeoLiteModel(model = '') {
+  const m = String(model || '').toLowerCase();
+  return m.includes('lite') && m.includes('veo');
+}
+
+export function isVeoQualityModel(model = '') {
+  const m = String(model || '').toLowerCase();
+  return m.includes('quality') && m.includes('veo');
+}
+
+export function isVeoOpenGoModel(model = '') {
+  return isVeoLiteModel(model) || isVeoQualityModel(model);
+}
+
 export const VEO_GENERATION_TYPE_OPTIONS = [
   { value: 'reference', label: '全能参考' },
   { value: 'frame', label: '首尾帧' },
 ];
+export const VEO_OPENGO_GENERATION_TYPE_OPTIONS = [
+  { value: 't2v', label: '文生视频' },
+  { value: 'frame', label: '首尾帧' },
+  { value: 'reference', label: '全能参考' },
+];
 export const VIDEO_GENERATION_TYPE_OPTIONS = VEO_GENERATION_TYPE_OPTIONS;
+
+export function getVeoGenerationTypeOptions(model = '', resolution = '') {
+  if (isVeoLiteModel(model) && String(resolution || '').toLowerCase() === '4k') {
+    return [{ value: 't2v', label: '文生视频' }];
+  }
+  if (isVeoQualityModel(model)) {
+    return [
+      { value: 't2v', label: '文生视频' },
+      { value: 'frame', label: '首尾帧' },
+    ];
+  }
+  if (isVeoLiteModel(model)) {
+    return VEO_OPENGO_GENERATION_TYPE_OPTIONS;
+  }
+  return VEO_GENERATION_TYPE_OPTIONS;
+}
 
 /** Seedance 输入模式：参考图 / 文生 / 首尾帧互斥 */
 export const SEEDANCE_INPUT_MODE_OPTIONS = [
@@ -327,7 +365,11 @@ export const VIDEO_FAMILY_CONFIG = {
   veo: {
     provider: 'veo',
     defaultDuration: '8',
-    models: [{ value: 'sc-veo3.1-fast', label: 'VEO 3.1 Fast' }],
+    models: [
+      { value: 'sc-veo3.1-fast', label: 'VEO 3.1 Fast（自动）' },
+      { value: 'veo_3_1_lite', label: 'VEO 3.1 Lite' },
+      { value: 'veo_3_1_quality', label: 'VEO 3.1 Quality' },
+    ],
     resolutions: [
       { value: '720p', label: '720p' },
       { value: '1080p', label: '1080p' },
@@ -995,7 +1037,13 @@ export function inferVideoFamily(node = {}) {
 
 export function getVideoReferenceImageMax(node = {}) {
   const family = inferVideoFamily(node);
-  if (family === 'veo') return VEO_REFERENCE_IMAGE_MAX;
+  if (family === 'veo') {
+    if (isVeoQualityModel(node.videoModel)) return 2;
+    if (isVeoLiteModel(node.videoModel) && String(node.videoResolution || '').toLowerCase() === '4k') {
+      return 0;
+    }
+    return VEO_REFERENCE_IMAGE_MAX;
+  }
   if (family === 'seedance') return SEEDANCE_REF_IMAGE_MAX;
   if (family === 'seedancemd') return SEEDANCE_MD_REF_IMAGE_MAX;
   if (family === 'seedance25' || family === 'seedance25gz' || family === 'seedance25ar') {
@@ -1202,10 +1250,12 @@ export function supportsVideoGenerationType(family) {
   return family === 'veo' || family === 'minimax' || family === 'seedance' || family === 'seedance25gz';
 }
 
-export function normalizeVeoGenerationType(value) {
-  return VEO_GENERATION_TYPE_OPTIONS.some((option) => option.value === value)
-    ? value
-    : DEFAULT_VEO_GENERATION_TYPE;
+export function normalizeVeoGenerationType(value, model = '', resolution = '') {
+  const options = getVeoGenerationTypeOptions(model, resolution);
+  const normalized = value === 'text' ? 't2v' : value;
+  return options.some((option) => option.value === normalized)
+    ? normalized
+    : options[0]?.value || DEFAULT_VEO_GENERATION_TYPE;
 }
 
 export function resolveVideoGenerationType(node = {}) {

@@ -106,21 +106,10 @@ export function resolveBillingModelName(node, options = {}) {
       return model;
     }
     if (family === 'veo') {
-      const isVeo31Route1 = ['veo3.1-fl', 'veo-3.1', 'veo3.1'].includes(model.toLowerCase());
-      if (isVeo31Route1) {
-        const is1080 = resolution === '1080p';
-        const isRef = node.videoGenerationType === 'reference';
-        if (isRef) {
-          return is1080 ? 'veo3.1-hd' : 'veo3.1';
-        } else {
-          return is1080 ? 'veo3.1-hd-fl' : 'veo3.1-fl';
-        }
-      } else {
-        if (resolution && resolution !== '720p') {
-          return `${model}-${resolution}`;
-        }
-        return model;
+      if (resolution && resolution !== '720p') {
+        return `${model}-${resolution}`;
       }
+      return model;
     }
     if (family === 'omni') {
       if (model === 'omni-10s') {

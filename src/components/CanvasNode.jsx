@@ -56,6 +56,7 @@ import {
   SEEDANCE_933_ENABLED,
   VIDEO_FAMILY_OPTIONS,
   VEO_GENERATION_TYPE_OPTIONS,
+  getVeoGenerationTypeOptions,
   SEEDANCE_INPUT_MODE_OPTIONS,
   normalizeSeedanceInputMode,
   normalizeVeoGenerationType,
@@ -1963,8 +1964,13 @@ export function VideoToolbar({
   // Wan 3.0 GZ / HappyWan 复用 Seedance 2.5 官方的「全能参考 / 首尾帧」交互
   const isWan30Gz = isWan30 && isWan30GzModel(node.videoModel);
   const hasGzStyleInputMode = isSeedance25Gz || isWan30Gz || isHappyWan;
+  const veoGenerationTypeOptions = isVeo
+    ? getVeoGenerationTypeOptions(node.videoModel, node.videoResolution)
+    : VEO_GENERATION_TYPE_OPTIONS;
   const veoGenerationType =
-    isVeo || isMinimax ? normalizeVeoGenerationType(node.videoGenerationType) : 'frame';
+    isVeo || isMinimax
+      ? normalizeVeoGenerationType(node.videoGenerationType, isVeo ? node.videoModel : '', isVeo ? node.videoResolution : '')
+      : 'frame';
   const seedanceInputMode = isSeedance
     ? normalizeSeedanceInputMode(node.videoGenerationType, node)
     : 'frame';
@@ -2171,9 +2177,21 @@ export function VideoToolbar({
     };
 
     if (nextFamily === 'veo' || nextFamily === 'minimax') {
-      patch.videoGenerationType = nextSettings.generationType;
+      const nextGen =
+        nextFamily === 'veo'
+          ? normalizeVeoGenerationType(
+              nextSettings.generationType,
+              nextSettings.model,
+              nextSettings.resolution || node.videoResolution,
+            )
+          : nextSettings.generationType;
+      patch.videoGenerationType = nextGen;
       if (patch.videoGenerationType === 'frame') {
         patch.referenceImages = [];
+      } else if (patch.videoGenerationType === 't2v' || patch.videoGenerationType === 'text') {
+        patch.referenceImages = [];
+        patch.videoFirstFrame = null;
+        patch.videoLastFrame = null;
       } else {
         patch.videoFirstFrame = null;
         patch.videoLastFrame = null;
@@ -2410,7 +2428,7 @@ export function VideoToolbar({
     const nextRefs = Array.isArray(node.referenceImages)
       ? node.referenceImages.slice(0, maxRefs)
       : node.referenceImages;
-    onUpdateNode(node.id, {
+    const patch = {
       videoModel: nextSettings.model,
       videoSize: nextSettings.size,
       videoResolution: nextSettings.resolution,
@@ -2425,7 +2443,26 @@ export function VideoToolbar({
         videoRatio: nextSettings.ratio,
         videoSize: nextSettings.size,
       }),
-    });
+    };
+    if (family === 'veo') {
+      const nextGen = normalizeVeoGenerationType(
+        node.videoGenerationType,
+        nextSettings.model,
+        nextSettings.resolution,
+      );
+      patch.videoGenerationType = nextGen;
+      if (nextGen === 't2v' || nextGen === 'text') {
+        patch.referenceImages = [];
+        patch.videoFirstFrame = null;
+        patch.videoLastFrame = null;
+      } else if (nextGen === 'frame') {
+        patch.referenceImages = [];
+      } else {
+        patch.videoFirstFrame = null;
+        patch.videoLastFrame = null;
+      }
+    }
+    onUpdateNode(node.id, patch);
   }
 
   useEffect(() => {
@@ -2509,6 +2546,17 @@ export function VideoToolbar({
             onChange={(value) => {
               if (family === 'grok') {
                 onUpdateNode(node.id, { videoQuality: value });
+                return;
+              }
+              if (family === 'veo') {
+                const nextGen = normalizeVeoGenerationType(node.videoGenerationType, node.videoModel, value);
+                const patch = { videoResolution: value, videoGenerationType: nextGen };
+                if (nextGen === 't2v' || nextGen === 'text') {
+                  patch.referenceImages = [];
+                  patch.videoFirstFrame = null;
+                  patch.videoLastFrame = null;
+                }
+                onUpdateNode(node.id, patch);
                 return;
               }
               onUpdateNode(node.id, { videoResolution: value });
@@ -2719,7 +2767,7 @@ export function VideoToolbar({
 
       {showFrameReferenceModeSwitch ? (
         <div className="seedance-mode-switch" role="tablist" aria-label="生成类型">
-          {VEO_GENERATION_TYPE_OPTIONS.map((option) => {
+          {(isVeo ? veoGenerationTypeOptions : VEO_GENERATION_TYPE_OPTIONS).map((option) => {
             const isActive = veoGenerationType === option.value;
             return (
               <button

@@ -95,6 +95,9 @@ function buildVeoFrameImageUrl(image) {
 }
 
 function buildVeoImages({ generationType, referenceImages = [], firstFrame, lastFrame }) {
+  if (generationType === 'text' || generationType === 't2v') {
+    return [];
+  }
   if (generationType === 'reference') {
     return buildReferenceImageUrls(referenceImages).slice(0, 3);
   }
@@ -129,24 +132,46 @@ async function createSoraTask({ token, prompt, settings, referenceImages }) {
 }
 
 async function createVeoTask({ token, prompt, settings, referenceImages, veoFrames = {} }) {
-  const generationType = settings.generationType === 'reference' ? 'reference' : 'frame';
-  const images = buildVeoImages({
-    generationType,
-    referenceImages,
-    firstFrame: veoFrames.firstFrame,
-    lastFrame: veoFrames.lastFrame,
-  });
-  const aspectRatio = settings.ratio === 'landscape' ? '16:9' : settings.ratio === 'portrait' ? '9:16' : settings.ratio;
+  const model = String(settings.model || 'sc-veo3.1-fast');
+  const resolution = String(settings.resolution || '720p').toLowerCase();
+  const isLite = model.toLowerCase().includes('lite');
+  const isQuality = model.toLowerCase().includes('quality');
+  const isLite4k = isLite && resolution === '4k';
+  let generationType =
+    settings.generationType === 'reference'
+      ? 'reference'
+      : settings.generationType === 'text' || settings.generationType === 't2v'
+        ? 'text'
+        : 'frame';
+  if (isLite4k) generationType = 'text';
+  if (isQuality && generationType === 'reference') generationType = 'frame';
+
+  const images =
+    generationType === 'text'
+      ? []
+      : buildVeoImages({
+          generationType,
+          referenceImages: isQuality ? (referenceImages || []).slice(0, 2) : referenceImages,
+          firstFrame: veoFrames.firstFrame,
+          lastFrame: veoFrames.lastFrame,
+        }).slice(0, isQuality ? 2 : 3);
+
+  if (isLite4k && images.length > 0) {
+    throw new Error('Lite 4K 仅支持文生，不支持参考图/首尾帧');
+  }
+
+  const aspectRatio =
+    settings.ratio === 'landscape' ? '16:9' : settings.ratio === 'portrait' ? '9:16' : settings.ratio;
 
   const data = await requestJson('/api/video/veo/frames/create', {
     token,
     method: 'POST',
     body: {
-      model: settings.model,
+      model,
       prompt,
       aspect_ratio: aspectRatio,
       duration: Number(settings.duration) || 8,
-      resolution: settings.resolution,
+      resolution,
       images,
       generation_type: generationType,
     },
@@ -157,12 +182,18 @@ async function createVeoTask({ token, prompt, settings, referenceImages, veoFram
     throw new Error('VEO 任务创建成功，但未返回任务 ID');
   }
 
-  const veoSource = data?.source === 'SC_VEO' ? 'SC_VEO' : 'KYY_VEO';
+  const source = String(data?.source || '');
+  const veoSource =
+    source === 'OPENGO_VEO' || source === 'SC_VEO' || source === 'JM1' || source === 'KYY_VEO'
+      ? source
+      : isLite || isQuality
+        ? 'OPENGO_VEO'
+        : 'KYY_VEO';
 
   return {
     taskId: String(taskId),
     provider: 'veo',
-    queryModel: settings.model,
+    queryModel: model,
     veoSource,
   };
 }
