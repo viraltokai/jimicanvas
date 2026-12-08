@@ -976,6 +976,7 @@ export function getVideoFamilyConfig(family = DEFAULT_VIDEO_FAMILY) {
 }
 
 export function getVideoModelOptions(family) {
+  if (family === 'seedancemd' && !SEEDANCE_MD_ENABLED) return [];
   const models = getVideoFamilyConfig(family).models || [];
   if (family === 'seedance' && !SEEDANCE_933_ENABLED) {
     return models.filter((model) => !isSeedance933Model(model.value));
@@ -985,7 +986,11 @@ export function getVideoModelOptions(family) {
 
 export function getVisibleVideoFamilyOptions(soraVisibility) {
   const showSora = isSoraFamilyVisible(soraVisibility);
-  return VIDEO_FAMILY_OPTIONS.filter((item) => item.value !== 'sora' || showSora);
+  return VIDEO_FAMILY_OPTIONS.filter((item) => {
+    if (item.value === 'sora') return showSora;
+    if (item.value === 'seedancemd' && !SEEDANCE_MD_ENABLED) return false;
+    return true;
+  });
 }
 
 export function getGroupedVideoFamilyOptions(soraVisibility) {
@@ -1043,6 +1048,9 @@ export const SORA_FAMILY_ENABLED = false;
 
 /** 产品开关：Seedance 2.0 933 通道下线 */
 export const SEEDANCE_933_ENABLED = false;
+
+/** 产品开关：Seedance 2.0 MD 下线 */
+export const SEEDANCE_MD_ENABLED = false;
 
 export function normalizeSoraRouteVisibility(raw) {
   return {
