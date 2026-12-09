@@ -75,6 +75,7 @@ function imagePathForModel(model) {
   if (model === 'grok-imagine-image-2') return '/api/image/grok-imagine-image-2';
   if (model === 'seedream-5.5') return '/api/image/seedream-5-5';
   if (model === 'seedream-5.0-pro') return '/api/image/seedream-5-0-pro';
+  if (model === 'nanobanana3') return '/api/image/nanobanana3';
   if (model === 'nanobananapro') return '/api/image/nanobananapro';
   return '/api/image/nanobanana2';
 }
@@ -253,14 +254,18 @@ async function buildImageRequest({ prompt, model, ratio, resolution, quality, re
   }
 
   const referenceParts = await buildReferenceParts(referenceImages);
+  const resLower = (resolution || DEFAULT_IMAGE_RESOLUTION).toLowerCase();
+  const requestModel = model === 'nanobanana3'
+    ? (resLower === '8k' ? 'nanobanana3-8k' : 'nanobanana3')
+    : `${model || DEFAULT_IMAGE_MODEL}-${resLower}`;
   return {
-    model: `${model || DEFAULT_IMAGE_MODEL}-${(resolution || DEFAULT_IMAGE_RESOLUTION).toLowerCase()}`,
+    model: requestModel,
     contents: [{ role: 'user', parts: [{ text: prompt }, ...referenceParts] }],
     generationConfig: {
       responseModalities: ['TEXT', 'IMAGE'],
       imageConfig: {
         aspectRatio: ratio || DEFAULT_IMAGE_RATIO,
-        imageSize: (resolution || DEFAULT_IMAGE_RESOLUTION).toUpperCase(),
+        imageSize: resLower.toUpperCase(),
       },
     },
   };

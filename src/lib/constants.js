@@ -160,6 +160,7 @@ export const GEMINI_OMNI_11_PREPAID_SECONDS = 10;
 export const OMNI_REFERENCE_VIDEO_MAX = 1;
 
 export const IMAGE_REFERENCE_LIMITS = {
+  nanobanana3: 8,
   nanobanana2: 5,
   nanobananapro: 5,
   'gpt-image-2': 16,
@@ -1405,6 +1406,7 @@ export function normalizeVideoModelSettings({
 }
 
 export const IMAGE_MODEL_OPTIONS = [
+  { value: 'nanobanana3', label: 'Nano Banana 3', icon: 'nanobanana' },
   { value: 'nanobanana2', label: 'Nano Banana 2', icon: 'nanobanana' },
   { value: 'nanobananapro', label: 'Nano Banana Pro', icon: 'nanobanana' },
   { value: 'gpt-image-2', label: 'GPT Image 2', icon: 'openai' },
@@ -1424,8 +1426,9 @@ export const IMAGE_MODEL_GROUPS = [
     id: 'nano',
     label: 'Nano Banana',
     icon: 'nanobanana',
-    models: ['nanobanana2', 'nanobananapro'],
+    models: ['nanobanana3', 'nanobanana2', 'nanobananapro'],
     shortLabels: {
+      nanobanana3: '3',
       nanobanana2: '2',
       nanobananapro: 'Pro',
     },
@@ -1573,6 +1576,11 @@ export const GPT26_IMAGE_QUALITY_OPTIONS = [
 ];
 
 export const IMAGE_MODEL_LIMITS = {
+  nanobanana3: {
+    resolutions: ['1k', '2k', '4k', '8k'],
+    ratios: IMAGE_RATIO_OPTIONS.map((option) => option.value),
+    maxCount: 5,
+  },
   nanobanana2: {
     resolutions: ['1k', '2k', '4k'],
     ratios: IMAGE_RATIO_OPTIONS.map((option) => option.value),

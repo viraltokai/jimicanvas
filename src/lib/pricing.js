@@ -89,6 +89,10 @@ export function resolveBillingModelName(node, options = {}) {
       const billRes = resolution === '1.5k' || resolution === '1.5' ? '1k' : resolution;
       return `seedream-5.0-pro-${billRes === '2k' ? '2k' : '1k'}`;
     }
+    if (model === 'nanobanana3') {
+      const resolution = String(node.imageResolution || '1k').toLowerCase();
+      return resolution === '8k' ? 'nanobanana3-8k' : 'nanobanana3';
+    }
     const resolution = String(node.imageResolution || '1k').toLowerCase();
     return `${model}-${resolution}`;
   }
