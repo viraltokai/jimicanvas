@@ -222,6 +222,15 @@ export function isVeoOpenGoModel(model = '') {
   return isVeoLiteModel(model) || isVeoQualityModel(model);
 }
 
+/** Veo Fast（sc-veo3.1-fast / veo3.1-fast / veo_3_1_fast）已下线。 */
+export function isVeoFastModel(model = '') {
+  const compact = String(model || '')
+    .toLowerCase()
+    .replace(/sc-/g, '')
+    .replace(/[-_.]/g, '');
+  return compact.startsWith('veo31fast');
+}
+
 export const VEO_GENERATION_TYPE_OPTIONS = [
   { value: 'reference', label: '全能参考' },
   { value: 'frame', label: '首尾帧' },
@@ -367,7 +376,6 @@ export const VIDEO_FAMILY_CONFIG = {
     provider: 'veo',
     defaultDuration: '8',
     models: [
-      { value: 'sc-veo3.1-fast', label: 'VEO 3.1 Fast（自动）' },
       { value: 'veo_3_1_lite', label: 'VEO 3.1 Lite' },
       { value: 'veo_3_1_quality', label: 'VEO 3.1 Quality' },
     ],

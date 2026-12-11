@@ -53,6 +53,8 @@ import {
   getVideoModelOptionsForVisibility,
   isSoraFamilyVisible,
   isSeedance933Model,
+  isVeoFastModel,
+  VEO_LITE_MODEL,
   SEEDANCE_933_ENABLED,
   VIDEO_FAMILY_OPTIONS,
   VEO_GENERATION_TYPE_OPTIONS,
@@ -2480,6 +2482,12 @@ export function VideoToolbar({
       applyModelChange(visibleModels[0].value);
     }
   }, [family, soraVisibility, node.videoModel, node.id]);
+
+  useEffect(() => {
+    if (family !== 'veo') return;
+    if (!isVeoFastModel(node.videoModel)) return;
+    applyModelChange(VEO_LITE_MODEL);
+  }, [family, node.videoModel, node.id]);
 
   useEffect(() => {
     if (SEEDANCE_933_ENABLED) return;

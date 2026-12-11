@@ -2,6 +2,8 @@ import {
   DEFAULT_VIDEO_FAMILY,
   DEFAULT_VIDEO_ROUTE,
   HAPPYWAN_MODEL,
+  VEO_LITE_MODEL,
+  isVeoFastModel,
   HAPPYWAN_REF_AUDIO_MAX,
   HAPPYWAN_REF_IMAGE_MAX,
   HAPPYWAN_REF_VIDEO_MAX,
@@ -132,7 +134,10 @@ async function createSoraTask({ token, prompt, settings, referenceImages }) {
 }
 
 async function createVeoTask({ token, prompt, settings, referenceImages, veoFrames = {} }) {
-  const model = String(settings.model || 'sc-veo3.1-fast');
+  const model = String(settings.model || VEO_LITE_MODEL);
+  if (isVeoFastModel(model)) {
+    throw new Error('Veo Fast 已下线，请使用 Lite 或 Quality');
+  }
   const resolution = String(settings.resolution || '720p').toLowerCase();
   const isLite = model.toLowerCase().includes('lite');
   const isQuality = model.toLowerCase().includes('quality');
