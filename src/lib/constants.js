@@ -126,6 +126,11 @@ export const SEEDANCE25_AR_30S_MODEL = 'seedance2.5-30s';
 export const SEEDANCE_MD_MODEL = 'seedance2.0-md';
 export const SEEDANCE_MD_REF_IMAGE_MAX = 9;
 export const SEEDANCE25_GZ_REF_VIDEO_MAX = 10;
+export const SEEDANCE26_MODEL = 'seedance2.6';
+export const SEEDANCE26_FLASH_MODEL = 'seedance2.6-flash';
+export const SEEDANCE26_FLASH_REF_IMAGE_MAX = 10;
+export const SEEDANCE26_FLASH_REF_VIDEO_MAX = 5;
+export const SEEDANCE26_FLASH_REF_AUDIO_MAX = 5;
 /** KYY 路由键 wan3.0-prime，上游 wan3.0-prime-c2。标准渠道暂时不支持 480p。 */
 export const WAN30_MODEL = 'wan3.0-prime';
 /** Wan 3.0 GZ（MT 渠道）：支持首尾帧，2-30 秒，比例多 adaptive，计费 wan3.0-gz-{分辨率} */
@@ -287,6 +292,8 @@ export const VIDEO_FAMILY_OPTIONS = [
   { value: 'seedance25', label: 'Seedance 2.5' },
   { value: 'seedance25gz', label: 'Seedance 2.5 官方' },
   { value: 'seedance25ar', label: 'Seedance 2.5 AR 特价' },
+  { value: 'seedance26', label: 'Seedance 2.6' },
+  { value: 'seedance26flash', label: 'Seedance 2.6 Flash' },
   { value: 'seedancemd', label: 'Seedance 2.0 MD' },
   { value: 'flux3', label: 'Flux 3' },
   { value: 'grok', label: 'Grok' },
@@ -302,12 +309,14 @@ export const VIDEO_FAMILY_GROUPS = [
     id: 'seedance',
     label: 'Seedance',
     icon: 'doubao',
-    families: ['seedance', 'seedance25', 'seedance25gz', 'seedance25ar', 'seedancemd'],
+    families: ['seedance', 'seedance25', 'seedance25gz', 'seedance25ar', 'seedance26', 'seedance26flash', 'seedancemd'],
     shortLabels: {
       seedance: '2.0',
       seedance25: '2.5',
       seedance25gz: '官方',
       seedance25ar: 'AR 特价',
+      seedance26: '2.6',
+      seedance26flash: '2.6 Flash',
       seedancemd: 'MD',
     },
   },
@@ -502,6 +511,59 @@ export const VIDEO_FAMILY_CONFIG = {
     resolutions: [
       { value: '720p', label: '720p' },
       { value: '480p', label: '480p' },
+    ],
+    ratios: [
+      { value: 'adaptive', label: '自适应' },
+      { value: '16:9', label: '16:9' },
+      { value: '9:16', label: '9:16' },
+      { value: '1:1', label: '1:1' },
+      { value: '4:3', label: '4:3' },
+      { value: '3:4', label: '3:4' },
+      { value: '21:9', label: '21:9' },
+    ],
+    durations: Array.from({ length: 27 }, (_, i) => {
+      const value = String(i + 4);
+      return { value, label: `${value} 秒` };
+    }),
+    defaultDuration: '5',
+    defaultOrientation: 'landscape',
+    maxCount: 1,
+    resolutionKey: 'resolution',
+    ratioKey: 'ratio',
+  },
+  seedance26: {
+    provider: 'seedance2.6',
+    models: [{ value: SEEDANCE26_MODEL, label: 'Seedance 2.6' }],
+    resolutions: [
+      { value: '720p', label: '720p' },
+      { value: '1080p', label: '1080p' },
+      { value: '4k', label: '4K' },
+    ],
+    ratios: [
+      { value: 'adaptive', label: '自适应' },
+      { value: '16:9', label: '16:9' },
+      { value: '9:16', label: '9:16' },
+      { value: '1:1', label: '1:1' },
+      { value: '4:3', label: '4:3' },
+      { value: '3:4', label: '3:4' },
+      { value: '21:9', label: '21:9' },
+    ],
+    durations: Array.from({ length: 27 }, (_, i) => {
+      const value = String(i + 4);
+      return { value, label: `${value} 秒` };
+    }),
+    defaultDuration: '5',
+    defaultOrientation: 'landscape',
+    maxCount: 1,
+    resolutionKey: 'resolution',
+    ratioKey: 'ratio',
+  },
+  seedance26flash: {
+    provider: 'seedance2.6-flash',
+    models: [{ value: SEEDANCE26_FLASH_MODEL, label: 'Seedance 2.6 Flash' }],
+    resolutions: [
+      { value: '720p', label: '720p' },
+      { value: '1080p', label: '1080p' },
     ],
     ratios: [
       { value: 'adaptive', label: '自适应' },
@@ -899,6 +961,28 @@ export function seedance25ArDurationForModel(model = SEEDANCE25_AR_MD_MODEL) {
   return value.includes('30s') ? '30' : '15';
 }
 
+export function isSeedance26FlashModel(model = '') {
+  const value = String(model).toLowerCase().replace(/_/g, '-');
+  return (
+    value === SEEDANCE26_FLASH_MODEL ||
+    value === 'seedance26flash' ||
+    value === 'seedance26-flash' ||
+    value.includes('seedance2.6-flash') ||
+    value.includes('seedance-2.6-flash')
+  );
+}
+
+export function isSeedance26Model(model = '') {
+  if (isSeedance26FlashModel(model)) return false;
+  const value = String(model).toLowerCase().replace(/_/g, '-');
+  return (
+    value === SEEDANCE26_MODEL ||
+    value === 'seedance26' ||
+    value.includes('seedance2.6') ||
+    value.includes('seedance-2.6')
+  );
+}
+
 export function isSeedance25GzModel(model = '') {
   const value = String(model).toLowerCase().replace(/_/g, '-');
   return (
@@ -985,6 +1069,8 @@ export function usesFrameReferenceInputMode(family, model = '') {
   return (
     family === 'seedance' ||
     family === 'seedance25gz' ||
+    family === 'seedance26' ||
+    family === 'seedance26flash' ||
     family === 'happywan' ||
     (family === 'wan30' && isWan30GzModel(model))
   );
@@ -1035,6 +1121,8 @@ export function inferVideoFamily(node = {}) {
   if (model.includes('grok')) return 'grok';
   if (isSeedanceMdModel(model)) return 'seedancemd';
   if (isSeedance25ArModel(model)) return 'seedance25ar';
+  if (isSeedance26FlashModel(model)) return 'seedance26flash';
+  if (isSeedance26Model(model)) return 'seedance26';
   if (isSeedance25GzModel(model)) return 'seedance25gz';
   if (isSeedance25Model(model)) return 'seedance25';
   if (isSeedanceManxueModel(model) || model.includes('seedance') || model.includes('doubao')) return 'seedance';
@@ -1055,8 +1143,11 @@ export function getVideoReferenceImageMax(node = {}) {
   }
   if (family === 'seedance') return SEEDANCE_REF_IMAGE_MAX;
   if (family === 'seedancemd') return SEEDANCE_MD_REF_IMAGE_MAX;
-  if (family === 'seedance25' || family === 'seedance25gz' || family === 'seedance25ar') {
+  if (family === 'seedance25' || family === 'seedance25gz' || family === 'seedance25ar' || family === 'seedance26') {
     return SEEDANCE25_REF_IMAGE_MAX;
+  }
+  if (family === 'seedance26flash') {
+    return SEEDANCE26_FLASH_REF_IMAGE_MAX;
   }
   if (family === 'flux3') {
     const mode = normalizeFlux3Mode(node.videoFlux3Mode);
@@ -1086,7 +1177,8 @@ export function getVideoReferenceAudioMax(node = {}) {
   if (family === 'seedance') return SEEDANCE_REF_AUDIO_MAX;
   if (family === 'wan30') return WAN30_REF_AUDIO_MAX;
   if (family === 'happywan') return HAPPYWAN_REF_AUDIO_MAX;
-  if (family === 'seedance25' || family === 'seedance25gz') return SEEDANCE25_REF_AUDIO_MAX;
+  if (family === 'seedance25' || family === 'seedance25gz' || family === 'seedance26') return SEEDANCE25_REF_AUDIO_MAX;
+  if (family === 'seedance26flash') return SEEDANCE26_FLASH_REF_AUDIO_MAX;
   return 0;
 }
 
@@ -1256,7 +1348,14 @@ export function getDefaultVideoDuration(family = DEFAULT_VIDEO_FAMILY) {
 }
 
 export function supportsVideoGenerationType(family) {
-  return family === 'veo' || family === 'minimax' || family === 'seedance' || family === 'seedance25gz';
+  return (
+    family === 'veo' ||
+    family === 'minimax' ||
+    family === 'seedance' ||
+    family === 'seedance25gz' ||
+    family === 'seedance26' ||
+    family === 'seedance26flash'
+  );
 }
 
 export function normalizeVeoGenerationType(value, model = '', resolution = '') {

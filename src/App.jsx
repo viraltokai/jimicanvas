@@ -3347,8 +3347,10 @@ function App() {
           ? HAPPYWAN_REF_VIDEO_MAX
           : family === 'wan30'
             ? WAN30_REF_VIDEO_MAX
-            : family === 'seedance25gz'
-              ? SEEDANCE25_GZ_REF_VIDEO_MAX
+            : family === 'seedance26flash'
+              ? 5
+              : family === 'seedance25gz' || family === 'seedance26'
+                ? SEEDANCE25_GZ_REF_VIDEO_MAX
               : SEEDANCE25_REF_VIDEO_MAX;
       return {
         maxCount: Math.max(1, videoMax - currentCount),
@@ -3561,8 +3563,10 @@ function App() {
           ? HAPPYWAN_REF_VIDEO_MAX
           : family === 'wan30'
             ? WAN30_REF_VIDEO_MAX
-            : family === 'seedance25gz'
-              ? SEEDANCE25_GZ_REF_VIDEO_MAX
+            : family === 'seedance26flash'
+              ? 5
+              : family === 'seedance25gz' || family === 'seedance26'
+                ? SEEDANCE25_GZ_REF_VIDEO_MAX
               : SEEDANCE25_REF_VIDEO_MAX;
       return {
         ...node,

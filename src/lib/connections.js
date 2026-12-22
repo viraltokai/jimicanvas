@@ -262,7 +262,13 @@ export function isVideoReferenceImageMode(node) {
 
 export function getVideoImageConnectionMax(node) {
   const family = inferVideoFamily(node);
-  if (family === 'seedance' || family === 'seedance25gz' || family === 'happywan') {
+  if (
+    family === 'seedance' ||
+    family === 'seedance25gz' ||
+    family === 'seedance26' ||
+    family === 'seedance26flash' ||
+    family === 'happywan'
+  ) {
     const mode = normalizeSeedanceInputMode(node?.videoGenerationType, node);
     if (mode === 't2v') return 0;
     if (mode === 'frame') return VIDEO_FRAME_IMAGE_CONNECTION_MAX;

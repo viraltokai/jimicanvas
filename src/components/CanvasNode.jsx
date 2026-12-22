@@ -1955,7 +1955,7 @@ export function VideoToolbar({
   const isVeo = family === 'veo';
   const isSeedance = family === 'seedance';
   const isSeedance25 = family === 'seedance25';
-  const isSeedance25Gz = family === 'seedance25gz';
+  const isSeedance25Gz = family === 'seedance25gz' || family === 'seedance26' || family === 'seedance26flash';
   const isSeedance25Ar = family === 'seedance25ar';
   const isSeedanceMd = family === 'seedancemd';
   const isFlux3 = family === 'flux3';
@@ -2198,7 +2198,7 @@ export function VideoToolbar({
         patch.videoFirstFrame = null;
         patch.videoLastFrame = null;
       }
-    } else if (nextFamily === 'seedance' || nextFamily === 'seedance25gz' || nextFamily === 'happywan') {
+    } else if (nextFamily === 'seedance' || nextFamily === 'seedance25gz' || nextFamily === 'seedance26' || nextFamily === 'seedance26flash' || nextFamily === 'happywan') {
       patch.videoGenerationType =
         nextSettings.generationType || normalizeSeedanceInputMode(node.videoGenerationType, node);
     } else {
@@ -2211,12 +2211,12 @@ export function VideoToolbar({
       patch.flux3DraftCacheUrl = node.flux3DraftCacheUrl || '';
     }
 
-    if (nextFamily !== 'veo' && nextFamily !== 'seedance' && nextFamily !== 'minimax' && nextFamily !== 'flux3' && nextFamily !== 'seedance25gz' && nextFamily !== 'happywan') {
+    if (nextFamily !== 'veo' && nextFamily !== 'seedance' && nextFamily !== 'minimax' && nextFamily !== 'flux3' && nextFamily !== 'seedance25gz' && nextFamily !== 'seedance26' && nextFamily !== 'seedance26flash' && nextFamily !== 'happywan') {
       patch.videoFirstFrame = null;
       patch.videoLastFrame = null;
     }
 
-    if (nextFamily !== 'seedance' && nextFamily !== 'seedance25' && nextFamily !== 'seedance25gz' && nextFamily !== 'wan30' && nextFamily !== 'happywan') {
+    if (nextFamily !== 'seedance' && nextFamily !== 'seedance25' && nextFamily !== 'seedance25gz' && nextFamily !== 'seedance26' && nextFamily !== 'seedance26flash' && nextFamily !== 'wan30' && nextFamily !== 'happywan') {
       patch.videoReferenceVideos = [];
       patch.videoReferenceAudios = [];
     }

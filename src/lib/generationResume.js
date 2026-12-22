@@ -434,6 +434,8 @@ export async function executeVideoGeneration(
           family === 'seedance' ||
           family === 'seedance25' ||
           family === 'seedance25gz' ||
+          family === 'seedance26' ||
+          family === 'seedance26flash' ||
           family === 'wan30' ||
           family === 'happywan'
             ? {

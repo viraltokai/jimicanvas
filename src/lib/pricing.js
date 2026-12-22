@@ -154,6 +154,16 @@ export function resolveBillingModelName(node, options = {}) {
       const res = resolution === '480p' ? '480p' : '720p';
       return hasVideoRefs ? `seedance2.5-gz-video-${res}` : `seedance2.5-gz-${res}`;
     }
+    if (family === 'seedance26') {
+      const hasVideoRefs = Boolean(options.hasVideoRefs) || (Array.isArray(node.videoReferenceVideos) && node.videoReferenceVideos.length > 0);
+      const res = resolution === '4k' ? '4k' : resolution === '1080p' ? '1080p' : '720p';
+      return hasVideoRefs ? `seedance2.6-video-${res}` : `seedance2.6-${res}`;
+    }
+    if (family === 'seedance26flash') {
+      const hasVideoRefs = Boolean(options.hasVideoRefs) || (Array.isArray(node.videoReferenceVideos) && node.videoReferenceVideos.length > 0);
+      const res = resolution === '1080p' ? '1080p' : '720p';
+      return hasVideoRefs ? `seedance2.6-flash-video-${res}` : `seedance2.6-flash-${res}`;
+    }
     if (family === 'seedance25ar') {
       const modelName = String(node.videoModel || options.model || 'seedance2.5-md').trim();
       return modelName.includes('30s') ? 'seedance2.5-30s' : 'seedance2.5-md';
@@ -336,6 +346,8 @@ export function calculateEstimatedCost(pricingList, node, profile, options = {})
   if (
     family === 'seedance25' ||
     family === 'seedance25gz' ||
+    family === 'seedance26' ||
+    family === 'seedance26flash' ||
     family === 'grok' ||
     family === 'flux3' ||
     family === 'wan30' ||

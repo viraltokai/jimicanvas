@@ -628,6 +628,65 @@ async function createSeedance25GzTask({
   return { taskId: String(taskId), provider: 'seedance-2.5' };
 }
 
+async function createSeedance26Task({
+  token,
+  prompt,
+  settings,
+  referenceImages,
+  seedanceInputs = {},
+  isFlash = false,
+}) {
+  const hasFrames = Boolean(seedanceInputs.firstFrame || seedanceInputs.lastFrame);
+  const maxImg = isFlash ? 10 : 30;
+  const maxVid = isFlash ? 5 : 10;
+  const maxAud = isFlash ? 5 : 10;
+  const images = hasFrames ? [] : buildReferenceImageUrls(referenceImages).slice(0, maxImg);
+  const videos = hasFrames
+    ? []
+    : (seedanceInputs.referenceVideos || []).map(pickPublicMediaUrl).filter(Boolean).slice(0, maxVid);
+  const audios = hasFrames
+    ? []
+    : (seedanceInputs.referenceAudios || []).map(pickPublicMediaUrl).filter(Boolean).slice(0, maxAud);
+  const resRaw = String(settings.resolution || '720p').toLowerCase();
+  const resolution = !isFlash && resRaw === '4k' ? '4k' : resRaw === '1080p' ? '1080p' : '720p';
+  const allowedRatios = ['adaptive', '16:9', '9:16', '1:1', '4:3', '3:4', '21:9'];
+  const ratio = hasFrames
+    ? 'adaptive'
+    : allowedRatios.includes(settings.ratio)
+      ? settings.ratio
+      : 'adaptive';
+  const duration = Math.min(30, Math.max(4, Number(settings.duration) || 5));
+  const firstImage = pickPublicMediaUrl(seedanceInputs.firstFrame) || String(seedanceInputs.firstFrame || '').trim();
+  const lastImage = pickPublicMediaUrl(seedanceInputs.lastFrame) || String(seedanceInputs.lastFrame || '').trim();
+
+  const endpoint = isFlash ? '/api/video/seedance/26-flash/videos' : '/api/video/seedance/26/videos';
+  const model = isFlash ? 'seedance2.6-flash' : 'seedance2.6';
+  const data = await requestJson(endpoint, {
+    token,
+    method: 'POST',
+    body: {
+      model,
+      prompt,
+      duration,
+      aspect_ratio: ratio,
+      resolution,
+      generate_audio: settings.generateAudio !== false,
+      first_image: firstImage || undefined,
+      last_image: lastImage || undefined,
+      reference_images: images,
+      reference_videos: videos,
+      reference_audios: audios,
+    },
+  });
+
+  const taskId = extractTaskId(data) || data?.task_id;
+  if (!taskId) {
+    throw new Error(`${isFlash ? 'Seedance 2.6 Flash' : 'Seedance 2.6'} 任务创建成功，但未返回任务 ID`);
+  }
+
+  return { taskId: String(taskId), provider: model };
+}
+
 async function createSeedance25ArTask({
   token,
   prompt,
@@ -1006,6 +1065,10 @@ export async function createVideoGenerationTask({
       return createSeedance25Task({ token, prompt, settings, referenceImages, seedanceInputs: nextSeedanceInputs });
     case 'seedance25gz':
       return createSeedance25GzTask({ token, prompt, settings, referenceImages, seedanceInputs: nextSeedanceInputs });
+    case 'seedance26':
+      return createSeedance26Task({ token, prompt, settings, referenceImages, seedanceInputs: nextSeedanceInputs, isFlash: false });
+    case 'seedance26flash':
+      return createSeedance26Task({ token, prompt, settings, referenceImages, seedanceInputs: nextSeedanceInputs, isFlash: true });
     case 'seedance25ar':
       return createSeedance25ArTask({ token, prompt, settings, referenceImages });
     case 'seedancemd':
