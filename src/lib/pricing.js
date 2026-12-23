@@ -4,6 +4,7 @@ import {
   GROK_MAX_MODEL,
   GROK_VIDEO3_MODEL,
   buildHappyWanBillingModel,
+  buildKlingBillingModel,
   buildWan30BillingModel,
   isGrok10sModel,
   isGrok15Model,
@@ -198,6 +199,9 @@ export function resolveBillingModelName(node, options = {}) {
     if (family === 'happywan') {
       return buildHappyWanBillingModel(resolution || node.videoResolution || '720p');
     }
+    if (family === 'kling') {
+      return buildKlingBillingModel(resolution || node.videoResolution || '1080p', node.videoModel || options.model || '');
+    }
   }
 
   if (node.type === 'audio') {
@@ -352,6 +356,7 @@ export function calculateEstimatedCost(pricingList, node, profile, options = {})
     family === 'flux3' ||
     family === 'wan30' ||
     family === 'happywan' ||
+    family === 'kling' ||
     family === 'veo'
   ) {
     const billDuration = family === 'veo' ? (duration > 0 ? duration : 8) : duration;

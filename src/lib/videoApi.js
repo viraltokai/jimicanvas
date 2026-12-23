@@ -1034,6 +1034,40 @@ async function createHappyWanTask({
   return { taskId: String(taskId), provider: 'happywan' };
 }
 
+async function createKlingTask({ token, prompt, settings, referenceImages = [], veoFrames = {} }) {
+  const isV45 = String(settings.model || '').toLowerCase().includes('4.5');
+  const model = isV45 ? 'kling-v4.5-preview' : 'kling-v4';
+  const rawRes = String(settings.resolution || '').toLowerCase();
+  const resolution = isV45
+    ? (rawRes.includes('480') ? '480p' : '1080p')
+    : (rawRes.includes('1080') ? '1080p' : '720p');
+  const maxDur = isV45 ? 45 : 30;
+  const duration = Math.min(maxDur, Math.max(3, Number(settings.duration) || 5));
+  const firstFrame = veoFrames.firstFrame || referenceImages[0] || '';
+  const lastFrame = veoFrames.lastFrame || referenceImages[1] || '';
+
+  const data = await requestJson('/api/video/kling/v4', {
+    token,
+    method: 'POST',
+    body: {
+      model,
+      prompt,
+      duration,
+      resolution,
+      aspect_ratio: settings.ratio || '16:9',
+      ...(firstFrame ? { first_frame_image: firstFrame } : {}),
+      ...(lastFrame ? { last_frame_image: lastFrame } : {}),
+      generate_audio: settings.generateAudio !== false,
+    },
+  });
+
+  const taskId = extractTaskId(data) || data?.task_id;
+  if (!taskId) {
+    throw new Error('Kling 任务创建成功，但未返回任务 ID');
+  }
+  return { taskId: String(taskId), provider: 'kling' };
+}
+
 export async function createVideoGenerationTask({
   token,
   prompt,
@@ -1085,6 +1119,8 @@ export async function createVideoGenerationTask({
       return createMuseTask({ token, prompt, settings, referenceImages });
     case 'happywan':
       return createHappyWanTask({ token, prompt, settings, referenceImages, seedanceInputs });
+    case 'kling':
+      return createKlingTask({ token, prompt, settings, referenceImages, veoFrames });
     case 'sora':
     default:
       return createSoraTask({ token, prompt, settings, referenceImages });

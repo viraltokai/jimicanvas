@@ -146,6 +146,8 @@ export const HAPPYWAN_MODEL = 'happywan';
 export const HAPPYWAN_REF_IMAGE_MAX = 50;
 export const HAPPYWAN_REF_VIDEO_MAX = 10;
 export const HAPPYWAN_REF_AUDIO_MAX = 10;
+export const KLING_V4_MODEL = 'kling-v4';
+export const KLING_V45_PREVIEW_MODEL = 'kling-v4.5-preview';
 export const FLUX3_MODEL = 'flux-3-draft';
 export const FLUX3_MODE_OPTIONS = [
   { value: 't2v', label: '文生' },
@@ -301,6 +303,7 @@ export const VIDEO_FAMILY_OPTIONS = [
   { value: 'wan30', label: 'Wan 3.0' },
   { value: 'muse', label: 'Muse Video' },
   { value: 'happywan', label: 'HappyWan' },
+  { value: 'kling', label: 'Kling' },
 ];
 
 /** 系列选择分组：组内可用短标签，避免平铺过长 */
@@ -330,7 +333,7 @@ export const VIDEO_FAMILY_GROUPS = [
     id: 'more',
     label: '其他',
     icon: 'doubao',
-    families: ['flux3', 'grok', 'minimax', 'wan30', 'muse', 'happywan'],
+    families: ['flux3', 'grok', 'minimax', 'wan30', 'muse', 'happywan', 'kling'],
     familyIcons: {
       flux3: 'blackforestlabs',
       grok: 'grok',
@@ -338,6 +341,7 @@ export const VIDEO_FAMILY_GROUPS = [
       wan30: 'qwen',
       muse: 'muse',
       happywan: 'qwen',
+      kling: 'kling',
     },
   },
   {
@@ -819,6 +823,34 @@ export const VIDEO_FAMILY_CONFIG = {
     resolutionKey: 'resolution',
     ratioKey: 'ratio',
   },
+  kling: {
+    provider: 'kling',
+    models: [
+      { value: KLING_V45_PREVIEW_MODEL, label: 'Kling V4.5 Preview' },
+      { value: KLING_V4_MODEL, label: 'Kling V4' },
+    ],
+    resolutions: [
+      { value: '480p', label: '480p' },
+      { value: '720p', label: '720p' },
+      { value: '1080p', label: '1080p' },
+    ],
+    ratios: [
+      { value: '16:9', label: '16:9' },
+      { value: '9:16', label: '9:16' },
+      { value: '1:1', label: '1:1' },
+      { value: '21:9', label: '21:9' },
+      { value: 'auto', label: '自适应' },
+    ],
+    durations: Array.from({ length: 43 }, (_, i) => {
+      const value = String(i + 3);
+      return { value, label: `${value} 秒` };
+    }),
+    defaultDuration: '5',
+    defaultOrientation: 'landscape',
+    maxCount: 1,
+    resolutionKey: 'resolution',
+    ratioKey: 'ratio',
+  },
 };
 
 export const MINIMAX_H3_MODEL = 'minimax-h3';
@@ -1083,6 +1115,19 @@ export function buildHappyWanBillingModel(resolution = '720p') {
   return 'happywan-720p';
 }
 
+export function isKlingVideoModel(model = '') {
+  return String(model || '').toLowerCase().includes('kling');
+}
+
+export function buildKlingBillingModel(resolution = '1080p', model = KLING_V45_PREVIEW_MODEL) {
+  const isV45 = String(model || '').toLowerCase().includes('4.5');
+  const res = String(resolution || '').toLowerCase();
+  if (isV45) {
+    return res.includes('480') ? 'kling-v4.5-preview-480p' : 'kling-v4.5-preview-1080p';
+  }
+  return res.includes('1080') ? 'kling-v4-1080p' : 'kling-v4-720p';
+}
+
 export function buildWan30BillingModel(resolution = '720p', model = '') {
   const value = String(resolution || '').toLowerCase();
   const gz = isWan30GzModel(model);
@@ -1114,6 +1159,7 @@ export function inferVideoFamily(node = {}) {
 
   const model = String(node.videoModel || '').toLowerCase();
   if (isFlux3Model(model)) return 'flux3';
+  if (isKlingVideoModel(model)) return 'kling';
   if (isHappyWanModel(model)) return 'happywan';
   if (isMuseVideoModel(model)) return 'muse';
   if (isWan30Model(model)) return 'wan30';
