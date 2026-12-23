@@ -73,6 +73,7 @@ function imagePathForModel(model) {
   if (model === 'gpt-image-2') return '/api/image/gpt-image-2';
   if (model === 'gpt-image-1.5') return '/api/image/gpt-image-1.5';
   if (model === 'grok-imagine-image-2') return '/api/image/grok-imagine-image-2';
+  if (model === 'muse-images') return '/api/image/muse-images';
   if (model === 'seedream-5.5') return '/api/image/seedream-5-5';
   if (model === 'seedream-5.0-pro') return '/api/image/seedream-5-0-pro';
   if (model === 'nanobanana3') return '/api/image/nanobanana3';
@@ -187,6 +188,17 @@ async function buildReferenceParts(referenceImages = []) {
 }
 
 async function buildImageRequest({ prompt, model, ratio, resolution, quality, referenceImages = [] }) {
+  if (model === 'muse-images') {
+    const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean).slice(0, 10);
+    return {
+      model: 'muse-images',
+      prompt,
+      aspect_ratio: ratio || '1:1',
+      resolution: resolution || '1K',
+      n: 1,
+      images: refs,
+    };
+  }
   if (model === 'grok-imagine-image-2') {
     const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean);
     return {
