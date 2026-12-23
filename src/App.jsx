@@ -99,7 +99,7 @@ import {
   validateNodeConnection,
   validateVideoVideoConnection,
 } from './lib/connections';
-import { createSpeech, normalizeAudioUrl, filterAudioFiles, isAudioFile, isAudioAssetRecord } from './lib/audioApi';
+import { createSpeech, createSeedAudio15AndWait, normalizeAudioUrl, filterAudioFiles, isAudioFile, isAudioAssetRecord } from './lib/audioApi';
 import {
   collectGroupMemberIds,
   computeNodeArrangement,
@@ -3241,12 +3241,18 @@ function App() {
     updateNode(node.id, { status: 'running', content: '正在合成语音…' });
 
     try {
-      const audioUrl = await createSpeech({
-        token,
-        input: promptText,
-        voice: node.audioVoice,
-        speed: node.audioSpeed,
-      });
+      const audioUrl = node.audioModel === 'seed-audio-1.5'
+        ? await createSeedAudio15AndWait({
+            token,
+            prompt: promptText,
+            voiceId: node.audioVoice && node.audioVoice !== 'alloy' ? node.audioVoice : '',
+          })
+        : await createSpeech({
+            token,
+            input: promptText,
+            voice: node.audioVoice,
+            speed: node.audioSpeed,
+          });
       updateNode(node.id, {
         audioUrl,
         content: audioUrl,

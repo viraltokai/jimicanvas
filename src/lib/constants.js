@@ -190,6 +190,11 @@ export function getImageReferenceMax(model) {
 }
 
 export const DEFAULT_AUDIO_MODEL = 'gpt-4o-mini-tts';
+export const SEED_AUDIO_15_MODEL = 'seed-audio-1.5';
+export const AUDIO_MODEL_OPTIONS = [
+  { value: DEFAULT_AUDIO_MODEL, label: DEFAULT_AUDIO_MODEL },
+  { value: SEED_AUDIO_15_MODEL, label: 'Seed Audio 1.5' },
+];
 export const DEFAULT_AUDIO_VOICE = 'alloy';
 export const DEFAULT_AUDIO_SPEED = 1;
 export const DEFAULT_AUDIO_NODE_WIDTH = 360;

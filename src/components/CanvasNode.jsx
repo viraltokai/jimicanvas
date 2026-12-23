@@ -85,6 +85,7 @@ import {
   MIN_AUDIO_NODE_HEIGHT_WITH_CONTENT,
   DEFAULT_AUDIO_NODE_WIDTH,
   DEFAULT_AUDIO_MODEL,
+  AUDIO_MODEL_OPTIONS,
   isWan30GzModel,
 } from '../lib/constants';
 import { getStoredChatToken } from '../lib/jimiaigoApi';
@@ -3295,8 +3296,8 @@ function AudioToolbar({
         title="模型"
         icon={<Headphones size={14} />}
         value={node.audioModel || DEFAULT_AUDIO_MODEL}
-        options={[{ value: DEFAULT_AUDIO_MODEL, label: DEFAULT_AUDIO_MODEL }]}
-        onChange={() => {}}
+        options={AUDIO_MODEL_OPTIONS}
+        onChange={(value) => onUpdateNode(node.id, { audioModel: value, status: 'idle' })}
       />
       {hasTextInput ? (
         <div className="image-reference-row">

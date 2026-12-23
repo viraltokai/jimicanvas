@@ -212,7 +212,7 @@ export function resolveBillingModelName(node, options = {}) {
   }
 
   if (node.type === 'audio') {
-    return 'gpt-4o-mini-tts';
+    return node.audioModel === 'seed-audio-1.5' ? 'seed-audio-1.5' : 'gpt-4o-mini-tts';
   }
 
   return '';

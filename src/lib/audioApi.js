@@ -97,3 +97,43 @@ export async function createSpeech({
 
   return url;
 }
+
+export async function createSeedAudio15AndWait({
+  token,
+  prompt,
+  voiceId = '',
+  scenario = '',
+  timeoutMs = 180000,
+}) {
+  const resolvedScenario = scenario || (voiceId ? 'text-reading' : 'omni-dubbing');
+  const created = await requestJson('/api/audio/seed-audio/create', {
+    token,
+    method: 'POST',
+    body: {
+      model: 'seed-audio-1.5',
+      scenario: resolvedScenario,
+      prompt,
+      ...(voiceId ? { voice_id: voiceId } : {}),
+    },
+  });
+  const taskId = created?.task_id;
+  if (!taskId) {
+    throw new Error('Seed Audio 1.5 任务提交成功，但未返回任务 ID');
+  }
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const res = await requestJson('/api/audio/seed-audio/query', {
+      token,
+      query: { id: taskId },
+    });
+    const status = String(res?.status || '').toLowerCase();
+    if (res?.audio_url) {
+      return normalizeAudioUrl(res.audio_url);
+    }
+    if (status === 'failed' || status === 'error') {
+      throw new Error(res?.error || 'Seed Audio 1.5 生成失败');
+    }
+  }
+  throw new Error('Seed Audio 1.5 生成超时，请稍后重试');
+}
