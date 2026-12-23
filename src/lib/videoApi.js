@@ -937,10 +937,13 @@ async function createWan30Task({
   return { taskId: String(taskId), provider: 'wan3.0' };
 }
 
-async function createMuseTask({ token, prompt, settings, referenceImages }) {
-  const images = buildReferenceImageUrls(referenceImages).slice(0, 9);
+async function createMuseTask({ token, prompt, settings, referenceImages, veoFrames, seedanceInputs }) {
+  const images = buildReferenceImageUrls(referenceImages).slice(0, 10);
   const ratio = settings.ratio || '16:9';
   const auto = ratio === 'auto';
+  const duration = Math.min(30, Math.max(4, Number(settings.duration) || 10));
+  const videos = (seedanceInputs?.referenceVideos || []).map((v) => (typeof v === 'string' ? v : v?.url)).filter(Boolean);
+  const audios = (seedanceInputs?.referenceAudios || []).map((a) => (typeof a === 'string' ? a : a?.url)).filter(Boolean);
 
   const data = await requestJson('/api/video/muse/videos', {
     token,
@@ -948,13 +951,18 @@ async function createMuseTask({ token, prompt, settings, referenceImages }) {
     body: {
       model: 'muse-videos',
       prompt,
-      duration: 10,
+      duration,
       aspect_ratio: auto ? '' : ratio,
       ratio: auto ? 'auto' : ratio,
       size: auto ? 'auto' : undefined,
       resolution: '720p',
+      generate_audio: true,
       image_urls: images,
       reference_images: images,
+      ...(veoFrames?.firstFrame ? { first_frame_image: veoFrames.firstFrame } : {}),
+      ...(veoFrames?.lastFrame ? { last_frame_image: veoFrames.lastFrame } : {}),
+      ...(videos.length ? { video_urls: videos } : {}),
+      ...(audios.length ? { audio_urls: audios } : {}),
     },
   });
 
@@ -964,6 +972,68 @@ async function createMuseTask({ token, prompt, settings, referenceImages }) {
   }
 
   return { taskId: String(taskId), provider: 'muse' };
+}
+
+async function createPixverseV7Task({ token, prompt, settings, referenceImages, veoFrames, seedanceInputs }) {
+  const images = buildReferenceImageUrls(referenceImages).slice(0, 30);
+  const videos = (seedanceInputs?.referenceVideos || []).map((v) => (typeof v === 'string' ? v : v?.url)).filter(Boolean).slice(0, 5);
+  const audios = (seedanceInputs?.referenceAudios || []).map((a) => (typeof a === 'string' ? a : a?.url)).filter(Boolean).slice(0, 5);
+  const hasRef = images.length > 0 || videos.length > 0 || audios.length > 0;
+  const firstFrame = !hasRef ? (veoFrames?.firstFrame || '') : '';
+  const ratio = settings.ratio || (hasRef ? 'auto' : '16:9');
+  const duration = Math.min(60, Math.max(3, Number(settings.duration) || 5));
+  const resolution = String(settings.resolution || '720p').toLowerCase();
+
+  const data = await requestJson('/api/video/pixverse/v7/create', {
+    token,
+    method: 'POST',
+    body: {
+      model: 'pixverse-v7',
+      prompt,
+      duration,
+      resolution,
+      aspect_ratio: ratio === 'auto' && !hasRef ? '16:9' : ratio,
+      ...(firstFrame ? { first_frame_url: firstFrame } : {}),
+      ...(images.length ? { image_urls: images } : {}),
+      ...(videos.length ? { video_urls: videos } : {}),
+      ...(audios.length ? { audio_urls: audios } : {}),
+    },
+  });
+
+  const taskId = extractTaskId(data) || data?.task_id;
+  if (!taskId) {
+    throw new Error('PixVerse V7 任务创建成功，但未返回任务 ID');
+  }
+  return { taskId: String(taskId), provider: 'pixverse-v7' };
+}
+
+async function createMagi2Task({ token, prompt, settings, referenceImages, seedanceInputs }) {
+  const images = buildReferenceImageUrls(referenceImages).slice(0, 10);
+  const videos = (seedanceInputs?.referenceVideos || []).map((v) => (typeof v === 'string' ? v : v?.url)).filter(Boolean).slice(0, 5);
+  const audios = (seedanceInputs?.referenceAudios || []).map((a) => (typeof a === 'string' ? a : a?.url)).filter(Boolean).slice(0, 5);
+  const duration = Math.min(30, Math.max(4, Number(settings.duration) || 5));
+  const ratio = settings.ratio || '16:9';
+
+  const data = await requestJson('/api/video/magi2/create', {
+    token,
+    method: 'POST',
+    body: {
+      model: 'magi-2',
+      prompt,
+      duration,
+      aspect_ratio: ratio,
+      generate_audio: true,
+      ...(images.length ? { images } : {}),
+      ...(videos.length ? { videos } : {}),
+      ...(audios.length ? { audios } : {}),
+    },
+  });
+
+  const taskId = extractTaskId(data) || data?.task_id;
+  if (!taskId) {
+    throw new Error('MAGI-2 任务创建成功，但未返回任务 ID');
+  }
+  return { taskId: String(taskId), provider: 'magi-2' };
 }
 
 async function createHappyWanTask({
@@ -1116,7 +1186,11 @@ export async function createVideoGenerationTask({
     case 'wan30':
       return createWan30Task({ token, prompt, settings, referenceImages, seedanceInputs });
     case 'muse':
-      return createMuseTask({ token, prompt, settings, referenceImages });
+      return createMuseTask({ token, prompt, settings, referenceImages, veoFrames, seedanceInputs });
+    case 'pixverse-v7':
+      return createPixverseV7Task({ token, prompt, settings, referenceImages, veoFrames, seedanceInputs });
+    case 'magi-2':
+      return createMagi2Task({ token, prompt, settings, referenceImages, seedanceInputs });
     case 'happywan':
       return createHappyWanTask({ token, prompt, settings, referenceImages, seedanceInputs });
     case 'kling':

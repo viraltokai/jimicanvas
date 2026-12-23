@@ -106,6 +106,13 @@ export function resolveBillingModelName(node, options = {}) {
     if (family === 'muse' || isMuseVideoModel(model)) {
       return 'muse-videos';
     }
+    if (family === 'pixverse-v7' || String(model || '').toLowerCase().includes('pixverse-v7')) {
+      const res = ['480p', '720p', '1080p', '2k'].includes(resolution) ? resolution : '720p';
+      return `pixverse-v7-${res}`;
+    }
+    if (family === 'magi-2' || String(model || '').toLowerCase().includes('magi-2') || String(model || '').toLowerCase().includes('magi2')) {
+      return 'magi-2';
+    }
 
     if (family === 'sora') {
       return model;

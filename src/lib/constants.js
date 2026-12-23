@@ -138,9 +138,11 @@ export const WAN30_GZ_MODEL = 'wan3.0-gz';
 export const WAN30_REF_IMAGE_MAX = 10;
 export const WAN30_REF_VIDEO_MAX = 5;
 export const WAN30_REF_AUDIO_MAX = 5;
-/** MT muse-videos：固定 10 秒、720p，文生或最多 9 张参考图 */
+/** Muse Videos 2（OpenGo）：4–30 秒，720p，总素材最多 10 个 */
 export const MUSE_VIDEO_MODEL = 'muse-videos';
-export const MUSE_REF_IMAGE_MAX = 9;
+export const MUSE_REF_IMAGE_MAX = 10;
+export const PIXVERSE_V7_MODEL = 'pixverse-v7';
+export const MAGI2_MODEL = 'magi-2';
 /** HappyWan：4–45 秒，480p/720p/1080p，首尾帧与参考素材互斥 */
 export const HAPPYWAN_MODEL = 'happywan';
 export const HAPPYWAN_REF_IMAGE_MAX = 50;
@@ -302,6 +304,8 @@ export const VIDEO_FAMILY_OPTIONS = [
   { value: 'minimax', label: 'MiniMax H3' },
   { value: 'wan30', label: 'Wan 3.0' },
   { value: 'muse', label: 'Muse Video' },
+  { value: 'pixverse-v7', label: 'PixVerse V7' },
+  { value: 'magi-2', label: 'MAGI-2' },
   { value: 'happywan', label: 'HappyWan' },
   { value: 'kling', label: 'Kling' },
 ];
@@ -333,13 +337,15 @@ export const VIDEO_FAMILY_GROUPS = [
     id: 'more',
     label: '其他',
     icon: 'doubao',
-    families: ['flux3', 'grok', 'minimax', 'wan30', 'muse', 'happywan', 'kling'],
+    families: ['flux3', 'grok', 'minimax', 'wan30', 'muse', 'pixverse-v7', 'magi-2', 'happywan', 'kling'],
     familyIcons: {
       flux3: 'blackforestlabs',
       grok: 'grok',
       minimax: 'minimax',
       wan30: 'qwen',
       muse: 'muse',
+      'pixverse-v7': 'muse',
+      'magi-2': 'muse',
       happywan: 'qwen',
       kling: 'kling',
     },
@@ -779,7 +785,7 @@ export const VIDEO_FAMILY_CONFIG = {
   },
   muse: {
     provider: 'muse',
-    models: [{ value: MUSE_VIDEO_MODEL, label: 'Muse Video' }],
+    models: [{ value: MUSE_VIDEO_MODEL, label: 'Muse Video 2' }],
     resolutions: [{ value: '720p', label: '720p' }],
     ratios: [
       { value: '16:9', label: '16:9' },
@@ -789,10 +795,75 @@ export const VIDEO_FAMILY_CONFIG = {
       { value: '3:4', label: '3:4' },
       { value: '3:2', label: '3:2' },
       { value: '2:3', label: '2:3' },
+      { value: '21:9', label: '21:9' },
       { value: 'auto', label: '自适应' },
     ],
-    durations: [{ value: '10', label: '10 秒' }],
+    durations: [
+      { value: '4', label: '4 秒' },
+      { value: '5', label: '5 秒' },
+      { value: '8', label: '8 秒' },
+      { value: '10', label: '10 秒' },
+      { value: '15', label: '15 秒' },
+      { value: '20', label: '20 秒' },
+      { value: '30', label: '30 秒' },
+    ],
     defaultDuration: '10',
+    defaultOrientation: 'landscape',
+    maxCount: 1,
+    resolutionKey: 'resolution',
+    ratioKey: 'ratio',
+  },
+  'pixverse-v7': {
+    provider: 'pixverse',
+    models: [{ value: PIXVERSE_V7_MODEL, label: 'PixVerse V7' }],
+    resolutions: [
+      { value: '480p', label: '480p' },
+      { value: '720p', label: '720p' },
+      { value: '1080p', label: '1080p' },
+      { value: '2k', label: '2K' },
+    ],
+    ratios: [
+      { value: '16:9', label: '16:9' },
+      { value: '9:16', label: '9:16' },
+      { value: '1:1', label: '1:1' },
+      { value: '4:3', label: '4:3' },
+      { value: '3:4', label: '3:4' },
+      { value: 'auto', label: '自适应' },
+    ],
+    durations: [
+      { value: '3', label: '3 秒' },
+      { value: '5', label: '5 秒' },
+      { value: '10', label: '10 秒' },
+      { value: '15', label: '15 秒' },
+      { value: '30', label: '30 秒' },
+      { value: '60', label: '60 秒' },
+    ],
+    defaultDuration: '5',
+    defaultOrientation: 'landscape',
+    maxCount: 1,
+    resolutionKey: 'resolution',
+    ratioKey: 'ratio',
+  },
+  'magi-2': {
+    provider: 'magi',
+    models: [{ value: MAGI2_MODEL, label: 'MAGI-2' }],
+    resolutions: [{ value: '1080p', label: '1080p' }],
+    ratios: [
+      { value: '16:9', label: '16:9' },
+      { value: '9:16', label: '9:16' },
+      { value: '1:1', label: '1:1' },
+      { value: '4:3', label: '4:3' },
+      { value: '3:4', label: '3:4' },
+      { value: '21:9', label: '21:9' },
+    ],
+    durations: [
+      { value: '4', label: '4 秒' },
+      { value: '5', label: '5 秒' },
+      { value: '10', label: '10 秒' },
+      { value: '15', label: '15 秒' },
+      { value: '30', label: '30 秒' },
+    ],
+    defaultDuration: '5',
     defaultOrientation: 'landscape',
     maxCount: 1,
     resolutionKey: 'resolution',
@@ -1086,6 +1157,16 @@ export function isMuseVideoModel(model = '') {
   );
 }
 
+export function isPixverseV7Model(model = '') {
+  const value = String(model).toLowerCase().replace(/_/g, '-');
+  return value === PIXVERSE_V7_MODEL || value.startsWith('pixverse-v7-');
+}
+
+export function isMagi2Model(model = '') {
+  const value = String(model).toLowerCase().replace(/_/g, '-');
+  return value === MAGI2_MODEL || value === 'magi2' || value === 'magi-2.0' || value === 'magi2.0';
+}
+
 export function isHappyWanModel(model = '') {
   const value = String(model).toLowerCase().replace(/_/g, '-');
   return (
@@ -1162,6 +1243,8 @@ export function inferVideoFamily(node = {}) {
   if (isKlingVideoModel(model)) return 'kling';
   if (isHappyWanModel(model)) return 'happywan';
   if (isMuseVideoModel(model)) return 'muse';
+  if (isPixverseV7Model(model)) return 'pixverse-v7';
+  if (isMagi2Model(model)) return 'magi-2';
   if (isWan30Model(model)) return 'wan30';
   if (model.includes('minimax') || model.includes('hailuo') || isMiniMaxH3Model(model)) return 'minimax';
   if (model.includes('grok')) return 'grok';
@@ -1206,6 +1289,8 @@ export function getVideoReferenceImageMax(node = {}) {
   if (family === 'minimax') return MINIMAX_REFERENCE_IMAGE_MAX;
   if (family === 'wan30') return WAN30_REF_IMAGE_MAX;
   if (family === 'muse') return MUSE_REF_IMAGE_MAX;
+  if (family === 'pixverse-v7') return 30;
+  if (family === 'magi-2') return 10;
   if (family === 'happywan') return HAPPYWAN_REF_IMAGE_MAX;
   return VIDEO_GENERIC_REFERENCE_MAX;
 }
@@ -1215,6 +1300,8 @@ export function getVideoReferenceVideoMax(node = {}) {
   if (family === 'seedance') return SEEDANCE_REF_VIDEO_MAX;
   if (family === 'omni') return OMNI_REFERENCE_VIDEO_MAX;
   if (family === 'happywan') return HAPPYWAN_REF_VIDEO_MAX;
+  if (family === 'muse') return 10;
+  if (family === 'pixverse-v7' || family === 'magi-2') return 5;
   return 0;
 }
 
@@ -1223,6 +1310,8 @@ export function getVideoReferenceAudioMax(node = {}) {
   if (family === 'seedance') return SEEDANCE_REF_AUDIO_MAX;
   if (family === 'wan30') return WAN30_REF_AUDIO_MAX;
   if (family === 'happywan') return HAPPYWAN_REF_AUDIO_MAX;
+  if (family === 'muse') return 10;
+  if (family === 'pixverse-v7' || family === 'magi-2') return 5;
   if (family === 'seedance25' || family === 'seedance25gz' || family === 'seedance26') return SEEDANCE25_REF_AUDIO_MAX;
   if (family === 'seedance26flash') return SEEDANCE26_FLASH_REF_AUDIO_MAX;
   return 0;
