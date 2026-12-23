@@ -74,6 +74,7 @@ function imagePathForModel(model) {
   if (model === 'gpt-image-1.5') return '/api/image/gpt-image-1.5';
   if (model === 'grok-imagine-image-2') return '/api/image/grok-imagine-image-2';
   if (model === 'muse-images') return '/api/image/muse-images';
+  if (model === 'midjourney') return '/api/image/midjourney';
   if (model === 'seedream-5.5') return '/api/image/seedream-5-5';
   if (model === 'seedream-5.0-pro') return '/api/image/seedream-5-0-pro';
   if (model === 'nanobanana3') return '/api/image/nanobanana3';
@@ -188,6 +189,17 @@ async function buildReferenceParts(referenceImages = []) {
 }
 
 async function buildImageRequest({ prompt, model, ratio, resolution, quality, referenceImages = [] }) {
+  if (model === 'midjourney') {
+    const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean).slice(0, 5);
+    return {
+      model: 'midjourney',
+      action: 'imagine',
+      prompt,
+      ratio: ratio || '1:1',
+      speed: quality === 'turbo' ? 'turbo' : 'fast',
+      images: refs,
+    };
+  }
   if (model === 'muse-images') {
     const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean).slice(0, 10);
     return {

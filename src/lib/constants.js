@@ -1659,6 +1659,7 @@ export const IMAGE_MODEL_OPTIONS = [
   { value: 'gpt-image-1.5', label: 'GPT Image 1.5', icon: 'openai' },
   { value: 'grok-imagine-image-2', label: 'Grok Image 2', icon: 'grok' },
   { value: 'muse-images', label: 'Muse Images', icon: 'muse' },
+  { value: 'midjourney', label: 'Midjourney', icon: 'openai' },
   { value: 'seedream-5.5', label: 'Seedream 5.5', icon: 'doubao' },
   { value: 'seedream-5.0-pro', label: 'Seedream 5.0 Pro', icon: 'doubao' },
 ];
@@ -1701,6 +1702,12 @@ export const IMAGE_MODEL_GROUPS = [
     label: 'Muse Images',
     icon: 'muse',
     models: ['muse-images'],
+  },
+  {
+    id: 'midjourney',
+    label: 'Midjourney',
+    icon: 'openai',
+    models: ['midjourney'],
   },
   {
     id: 'seedream',
@@ -1883,6 +1890,12 @@ export const IMAGE_MODEL_LIMITS = {
   'muse-images': {
     resolutions: ['1K', '2K', '4MP'],
     ratios: ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '21:9', 'auto'],
+    maxCount: 1,
+  },
+  midjourney: {
+    resolutions: [],
+    ratios: ['1:1', '16:9', '9:16', '3:4', '4:3', '2:3', '3:2'],
+    qualities: ['fast', 'turbo'],
     maxCount: 1,
   },
   'seedream-5.5': {
