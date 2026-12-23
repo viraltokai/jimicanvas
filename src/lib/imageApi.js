@@ -75,6 +75,7 @@ function imagePathForModel(model) {
   if (model === 'grok-imagine-image-2') return '/api/image/grok-imagine-image-2';
   if (model === 'muse-images') return '/api/image/muse-images';
   if (model === 'midjourney') return '/api/image/midjourney';
+  if (model === 'kling-v4-long-image') return '/api/image/kling-v4-long-image';
   if (model === 'seedream-5.5') return '/api/image/seedream-5-5';
   if (model === 'seedream-5.0-pro') return '/api/image/seedream-5-0-pro';
   if (model === 'nanobanana3') return '/api/image/nanobanana3';
@@ -189,6 +190,23 @@ async function buildReferenceParts(referenceImages = []) {
 }
 
 async function buildImageRequest({ prompt, model, ratio, resolution, quality, referenceImages = [] }) {
+  if (model === 'kling-v4-long-image') {
+    const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean).slice(0, 3);
+    const skill = ratio === 'webpage' ? 'webpage' : 'ecommerce';
+    const body = {
+      model: 'kling-v4-long-image',
+      prompt,
+      skill,
+      resolution: resolution === '2K' || resolution === '2k' ? '2K' : '1K',
+    };
+    if (skill === 'ecommerce') {
+      body.length = quality === 'short' || quality === 'long' ? quality : 'medium';
+      body.images = refs;
+    } else if (refs[0]) {
+      body.image_with_roles = [{ url: refs[0], role: 'style' }];
+    }
+    return body;
+  }
   if (model === 'midjourney') {
     const refs = referenceImages.map((image) => normalizeImageUrl(image.url || image.data)).filter(Boolean).slice(0, 5);
     return {

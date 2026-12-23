@@ -1660,6 +1660,7 @@ export const IMAGE_MODEL_OPTIONS = [
   { value: 'grok-imagine-image-2', label: 'Grok Image 2', icon: 'grok' },
   { value: 'muse-images', label: 'Muse Images', icon: 'muse' },
   { value: 'midjourney', label: 'Midjourney', icon: 'openai' },
+  { value: 'kling-v4-long-image', label: 'Kling V4 长图', icon: 'kling' },
   { value: 'seedream-5.5', label: 'Seedream 5.5', icon: 'doubao' },
   { value: 'seedream-5.0-pro', label: 'Seedream 5.0 Pro', icon: 'doubao' },
 ];
@@ -1708,6 +1709,12 @@ export const IMAGE_MODEL_GROUPS = [
     label: 'Midjourney',
     icon: 'openai',
     models: ['midjourney'],
+  },
+  {
+    id: 'kling-v4-long-image',
+    label: 'Kling V4 长图',
+    icon: 'kling',
+    models: ['kling-v4-long-image'],
   },
   {
     id: 'seedream',
@@ -1896,6 +1903,12 @@ export const IMAGE_MODEL_LIMITS = {
     resolutions: [],
     ratios: ['1:1', '16:9', '9:16', '3:4', '4:3', '2:3', '3:2'],
     qualities: ['fast', 'turbo'],
+    maxCount: 1,
+  },
+  'kling-v4-long-image': {
+    resolutions: ['1K', '2K'],
+    ratios: ['ecommerce', 'webpage'],
+    qualities: ['short', 'medium', 'long'],
     maxCount: 1,
   },
   'seedream-5.5': {
